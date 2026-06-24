@@ -14,16 +14,25 @@ import java.util.List;
 public interface MovimentacaoEstoqueRepository extends JpaRepository<MovimentacaoEstoque, Long> {
 
     @Query(value = """
-    SELECT m.* FROM movimentacoes_estoque m
-    JOIN produtos p ON p.id = m.produto_id
-    LEFT JOIN usuarios u ON u.id = m.usuario_id
-    WHERE 1=1
-      AND (:produtoId IS NULL OR p.id = :produtoId)
-      AND (:tipo IS NULL OR m.tipo = :tipo)
-      AND (:de IS NULL OR m.criado_em >= :de)
-      AND (:ate IS NULL OR m.criado_em <= :ate)
-    ORDER BY m.criado_em DESC
-    """,
+        SELECT m.* 
+        FROM movimentacoes_estoque m
+        JOIN produtos p ON p.id = m.produto_id
+        LEFT JOIN usuarios u ON u.id = m.usuario_id
+        WHERE 1=1
+          AND (:produtoId IS NULL OR p.id = :produtoId)
+          AND (:tipo IS NULL OR m.tipo = :tipo)
+          AND (:de IS NULL OR m.criado_em >= :de)
+          AND (:ate IS NULL OR m.criado_em <= :ate)
+        """,
+            countQuery = """
+        SELECT COUNT(*) 
+        FROM movimentacoes_estoque m
+        WHERE 1=1
+          AND (:produtoId IS NULL OR m.produto_id = :produtoId)
+          AND (:tipo IS NULL OR m.tipo = :tipo)
+          AND (:de IS NULL OR m.criado_em >= :de)
+          AND (:ate IS NULL OR m.criado_em <= :ate)
+        """,
             nativeQuery = true)
     Page<MovimentacaoEstoque> filtrar(
             @Param("produtoId") Long produtoId,

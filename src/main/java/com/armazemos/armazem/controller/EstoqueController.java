@@ -47,8 +47,12 @@ public class EstoqueController {
             @RequestParam(defaultValue = "0") int page,
             Model model) {
 
+        // Força ordenação correta para native query
         var pageable = PageRequest.of(page, 30, Sort.by(Sort.Direction.DESC, "criadoEm"));
-        model.addAttribute("movimentacoes", estoqueService.listarMovimentacoes(produtoId, tipo, de, ate, pageable));
+
+        model.addAttribute("movimentacoes",
+                estoqueService.listarMovimentacoes(produtoId, tipo, de, ate, pageable));
+
         model.addAttribute("produtos",      produtoRepository.findAll());
         model.addAttribute("tipos",         TipoMovimentacao.values());
         model.addAttribute("filtroTipo",    tipo);
