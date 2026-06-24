@@ -13,22 +13,24 @@ import java.util.List;
 
 public interface MovimentacaoEstoqueRepository extends JpaRepository<MovimentacaoEstoque, Long> {
 
-    @Query("""
-        SELECT m FROM MovimentacaoEstoque m
-        JOIN FETCH m.produto p
-        LEFT JOIN FETCH m.usuario u
-        WHERE (:produtoId IS NULL OR p.id = :produtoId)
-          AND (:tipo IS NULL OR m.tipo = :tipo)
-          AND (:de IS NULL OR m.criadoEm >= :de)
-          AND (:ate IS NULL OR m.criadoEm <= :ate)
-        ORDER BY m.criadoEm DESC
-        """)
+    @Query(value = """
+    SELECT m.* FROM movimentacoes_estoque m
+    JOIN produtos p ON p.id = m.produto_id
+    LEFT JOIN usuarios u ON u.id = m.usuario_id
+    WHERE 1=1
+      AND (:produtoId IS NULL OR p.id = :produtoId)
+      AND (:tipo IS NULL OR m.tipo = :tipo)
+      AND (:de IS NULL OR m.criado_em >= :de)
+      AND (:ate IS NULL OR m.criado_em <= :ate)
+    ORDER BY m.criado_em DESC
+    """,
+            nativeQuery = true)
     Page<MovimentacaoEstoque> filtrar(
-        @Param("produtoId") Long produtoId,
-        @Param("tipo") TipoMovimentacao tipo,
-        @Param("de") LocalDateTime de,
-        @Param("ate") LocalDateTime ate,
-        Pageable pageable
+            @Param("produtoId") Long produtoId,
+            @Param("tipo") TipoMovimentacao tipo,
+            @Param("de") LocalDateTime de,
+            @Param("ate") LocalDateTime ate,
+            Pageable pageable
     );
 
     List<MovimentacaoEstoque> findTop10ByOrderByCriadoEmDesc();

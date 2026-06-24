@@ -18,12 +18,13 @@ public interface FornecedorRepository extends JpaRepository<Fornecedor, Long> {
     boolean existsByCnpjAndIdNot(String cnpj, Long id);
 
     @Query("""
-        SELECT f FROM Fornecedor f
-        WHERE f.ativo = true
-          AND (:busca IS NULL
-               OR LOWER(f.razaoSocial) LIKE LOWER(CONCAT('%', :busca, '%'))
-               OR LOWER(f.nomeFantasia) LIKE LOWER(CONCAT('%', :busca, '%'))
-               OR f.cnpj LIKE CONCAT('%', :busca, '%'))
-        """)
+    SELECT f FROM Fornecedor f
+    WHERE f.ativo = true
+      AND (:busca IS NULL 
+           OR LOWER(f.razaoSocial) LIKE LOWER(CONCAT('%', COALESCE(CAST(:busca AS text), ''), '%'))
+           OR LOWER(f.nomeFantasia) LIKE LOWER(CONCAT('%', COALESCE(CAST(:busca AS text), ''), '%'))
+           OR f.cnpj LIKE CONCAT('%', COALESCE(CAST(:busca AS text), ''), '%'))
+    ORDER BY f.razaoSocial
+    """)
     Page<Fornecedor> buscar(@Param("busca") String busca, Pageable pageable);
 }
