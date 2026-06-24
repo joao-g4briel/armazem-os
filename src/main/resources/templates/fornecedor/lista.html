@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::div#pg})}">
+<body>
+<div id="pg">
+    <div class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1 class="m-0" style="font-weight:700;color:#1a1f2e">Fornecedores</h1>
+                </div>
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-right">
+                        <li class="breadcrumb-item"><a th:href="@{/dashboard}">Início</a></li>
+                        <li class="breadcrumb-item active">Fornecedores</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="container-fluid">
+
+            <div th:if="${sucesso}" class="alert alert-success alert-dismissible fade show">
+                <i class="fas fa-check-circle mr-2"></i><span th:text="${sucesso}"></span>
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
+            </div>
+
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-truck mr-2 text-primary"></i>Lista de Fornecedores
+                    </h3>
+                    <a th:href="@{/fornecedores/novo}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus mr-1"></i> Novo Fornecedor
+                    </a>
+                </div>
+
+                <div class="card-body border-bottom pb-3">
+                    <form th:action="@{/fornecedores}" method="get" class="form-inline">
+                        <div class="input-group mr-2">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text"><i class="fas fa-search"></i></span>
+                            </div>
+                            <input type="text" name="busca" class="form-control"
+                                   placeholder="Razão social, fantasia ou CNPJ..."
+                                   th:value="${busca}" style="min-width:280px">
+                        </div>
+                        <button type="submit" class="btn btn-secondary">Buscar</button>
+                        <a th:href="@{/fornecedores}" class="btn btn-outline-secondary ml-2">Limpar</a>
+                    </form>
+                </div>
+
+                <div class="card-body p-0">
+                    <div th:if="${fornecedores.empty}" class="p-5 text-center text-muted">
+                        <i class="fas fa-truck fa-3x mb-3 d-block"></i>
+                        Nenhum fornecedor encontrado. <a th:href="@{/fornecedores/novo}">Cadastre o primeiro!</a>
+                    </div>
+                    <table th:if="${!fornecedores.empty}" class="table table-hover mb-0">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>Razão Social / Fantasia</th>
+                                <th>CNPJ</th>
+                                <th>Contato</th>
+                                <th>Telefone</th>
+                                <th>E-mail</th>
+                                <th>Status</th>
+                                <th class="text-center">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="f : ${fornecedores}">
+                                <td>
+                                    <strong th:text="${f.razaoSocial}">-</strong>
+                                    <br th:if="${f.nomeFantasia != null and !f.nomeFantasia.isBlank()}">
+                                    <small th:if="${f.nomeFantasia != null and !f.nomeFantasia.isBlank()}"
+                                           class="text-muted" th:text="${f.nomeFantasia}"></small>
+                                </td>
+                                <td th:text="${f.cnpj ?: '—'}">-</td>
+                                <td th:text="${f.contato ?: '—'}">-</td>
+                                <td th:text="${f.telefone ?: '—'}">-</td>
+                                <td>
+                                    <a th:if="${f.email != null}"
+                                       th:href="'mailto:' + ${f.email}"
+                                       th:text="${f.email}">-</a>
+                                    <span th:if="${f.email == null}">—</span>
+                                </td>
+                                <td>
+                                    <span th:if="${f.ativo}" class="badge badge-success">Ativo</span>
+                                    <span th:unless="${f.ativo}" class="badge badge-secondary">Inativo</span>
+                                </td>
+                                <td class="text-center">
+                                    <a th:href="@{/fornecedores/{id}/editar(id=${f.id})}"
+                                       class="btn btn-xs btn-info" title="Editar">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <form th:action="@{/fornecedores/{id}/toggle(id=${f.id})}"
+                                          method="post" class="d-inline">
+                                        <button class="btn btn-xs"
+                                                th:classappend="${f.ativo} ? 'btn-warning' : 'btn-success'"
+                                                th:title="${f.ativo} ? 'Desativar' : 'Ativar'">
+                                            <i class="fas"
+                                               th:classappend="${f.ativo} ? 'fa-toggle-off' : 'fa-toggle-on'"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div th:if="${fornecedores.totalPages > 1}" class="card-footer">
+                    <nav>
+                        <ul class="pagination pagination-sm justify-content-center mb-0">
+                            <li th:classappend="${fornecedores.first} ? 'disabled'" class="page-item">
+                                <a class="page-link"
+                                   th:href="@{/fornecedores(page=${fornecedores.number-1},busca=${busca})}">&laquo;</a>
+                            </li>
+                            <li th:each="i : ${#numbers.sequence(0, fornecedores.totalPages-1)}"
+                                th:classappend="${i == fornecedores.number} ? 'active'" class="page-item">
+                                <a class="page-link"
+                                   th:href="@{/fornecedores(page=${i},busca=${busca})}"
+                                   th:text="${i+1}"></a>
+                            </li>
+                            <li th:classappend="${fornecedores.last} ? 'disabled'" class="page-item">
+                                <a class="page-link"
+                                   th:href="@{/fornecedores(page=${fornecedores.number+1},busca=${busca})}">&raquo;</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::div#pg})}">
+<body>
+<div id="pg">
+    <div class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1 class="m-0" style="font-weight:700;color:#1a1f2e">Posição do Estoque</h1>
+                </div>
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-right">
+                        <li class="breadcrumb-item"><a th:href="@{/dashboard}">Início</a></li>
+                        <li class="breadcrumb-item active">Estoque</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="container-fluid">
+            <div th:if="${sucesso}" class="alert alert-success alert-dismissible fade show">
+                <span th:text="${sucesso}"></span>
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
+            </div>
+            <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show">
+                <span th:text="${erro}"></span>
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
+            </div>
+
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="card-title mb-0">Saldo Atual por Produto</h3>
+                    <a th:href="@{/estoque/movimentar}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus mr-1"></i> Lançar Movimentação
+                    </a>
+                </div>
+
+                <div class="card-body border-bottom pb-3">
+                    <form th:action="@{/estoque}" method="get" class="form-inline">
+                        <div class="input-group mr-2">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text"><i class="fas fa-search"></i></span>
+                            </div>
+                            <input type="text" name="busca" class="form-control"
+                                   placeholder="Nome ou código do produto" th:value="${busca}">
+                        </div>
+                        <button type="submit" class="btn btn-secondary">Buscar</button>
+                        <a th:href="@{/estoque}" class="btn btn-outline-secondary ml-2">Limpar</a>
+                    </form>
+                </div>
+
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>Código</th>
+                                <th>Produto</th>
+                                <th>Categoria</th>
+                                <th>Unid.</th>
+                                <th>Saldo Atual</th>
+                                <th>Estoque Mínimo</th>
+                                <th>Status</th>
+                                <th class="text-center">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="e : ${estoques}"
+                                th:classappend="${e.abaixoMinimo} ? 'table-warning'">
+                                <td><code th:text="${e.produto.codigo}">-</code></td>
+                                <td>
+                                    <strong th:text="${e.produto.nome}">-</strong>
+                                    <br th:if="${e.produto.localizacao != null}">
+                                    <small th:if="${e.produto.localizacao != null}" class="text-muted">
+                                        <i class="fas fa-map-marker-alt mr-1"></i>
+                                        <span th:text="${e.produto.localizacao}"></span>
+                                    </small>
+                                </td>
+                                <td th:text="${e.produto.categoria?.nome ?: '—'}">-</td>
+                                <td th:text="${e.produto.unidade.codigo}">-</td>
+                                <td>
+                                    <strong th:text="${#numbers.formatDecimal(e.quantidade,1,'COMMA',3,'POINT')}">0</strong>
+                                </td>
+                                <td th:text="${#numbers.formatDecimal(e.produto.estoqueMinimo,1,'COMMA',3,'POINT')}">0</td>
+                                <td>
+                                    <span th:if="${e.quantidade.compareTo(T(java.math.BigDecimal).ZERO) == 0}"
+                                          class="badge badge-danger">Zerado</span>
+                                    <span th:if="${e.abaixoMinimo and e.quantidade.compareTo(T(java.math.BigDecimal).ZERO) > 0}"
+                                          class="badge badge-warning">Crítico</span>
+                                    <span th:if="${!e.abaixoMinimo}"
+                                          class="badge badge-success">Normal</span>
+                                </td>
+                                <td class="text-center">
+                                    <a th:href="@{/estoque/movimentar(produtoId=${e.produto.id})}"
+                                       class="btn btn-xs btn-success" title="Lançar entrada/saída">
+                                        <i class="fas fa-exchange-alt"></i>
+                                    </a>
+                                    <a th:href="@{/estoque/movimentacoes(produtoId=${e.produto.id})}"
+                                       class="btn btn-xs btn-info" title="Histórico">
+                                        <i class="fas fa-history"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div th:if="${estoques.totalPages > 1}" class="card-footer">
+                    <nav>
+                        <ul class="pagination pagination-sm justify-content-center mb-0">
+                            <li th:classappend="${estoques.first} ? 'disabled'" class="page-item">
+                                <a class="page-link" th:href="@{/estoque(page=${estoques.number-1},busca=${busca})}">&laquo;</a>
+                            </li>
+                            <li th:each="i : ${#numbers.sequence(0, estoques.totalPages-1)}"
+                                th:classappend="${i == estoques.number} ? 'active'" class="page-item">
+                                <a class="page-link"
+                                   th:href="@{/estoque(page=${i},busca=${busca})}"
+                                   th:text="${i+1}"></a>
+                            </li>
+                            <li th:classappend="${estoques.last} ? 'disabled'" class="page-item">
+                                <a class="page-link" th:href="@{/estoque(page=${estoques.number+1},busca=${busca})}">&raquo;</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::div#pg})}">
+<body>
+<div id="pg">
+    <div class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1 class="m-0" style="font-weight:700;color:#1a1f2e">Categorias</h1>
+                </div>
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-right">
+                        <li class="breadcrumb-item"><a th:href="@{/dashboard}">Início</a></li>
+                        <li class="breadcrumb-item active">Categorias</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="container-fluid">
+
+            <div th:if="${sucesso}" class="alert alert-success alert-dismissible fade show">
+                <i class="fas fa-check-circle mr-2"></i><span th:text="${sucesso}"></span>
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
+            </div>
+            <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show">
+                <span th:text="${erro}"></span>
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
+            </div>
+
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-tags mr-2 text-primary"></i>Lista de Categorias
+                    </h3>
+                    <a th:href="@{/categorias/nova}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus mr-1"></i> Nova Categoria
+                    </a>
+                </div>
+                <div class="card-body p-0">
+                    <div th:if="${#lists.isEmpty(categorias)}" class="p-5 text-center text-muted">
+                        <i class="fas fa-tags fa-3x mb-3 d-block"></i>
+                        Nenhuma categoria cadastrada. <a th:href="@{/categorias/nova}">Crie a primeira!</a>
+                    </div>
+                    <table th:if="${!#lists.isEmpty(categorias)}" class="table table-hover mb-0">
+                        <thead class="thead-light">
+                            <tr>
+                                <th style="width:60px">#</th>
+                                <th>Nome</th>
+                                <th>Descrição</th>
+                                <th>Status</th>
+                                <th class="text-center">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="c : ${categorias}">
+                                <td class="text-muted" th:text="${c.id}">-</td>
+                                <td><strong th:text="${c.nome}">-</strong></td>
+                                <td class="text-muted" th:text="${c.descricao ?: '—'}">-</td>
+                                <td>
+                                    <span th:if="${c.ativo}" class="badge badge-success">Ativa</span>
+                                    <span th:unless="${c.ativo}" class="badge badge-secondary">Inativa</span>
+                                </td>
+                                <td class="text-center">
+                                    <a th:href="@{/categorias/{id}/editar(id=${c.id})}"
+                                       class="btn btn-xs btn-info" title="Editar">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <form th:action="@{/categorias/{id}/toggle(id=${c.id})}"
+                                          method="post" class="d-inline">
+                                        <button class="btn btn-xs"
+                                                th:classappend="${c.ativo} ? 'btn-warning' : 'btn-success'"
+                                                th:title="${c.ativo} ? 'Desativar' : 'Ativar'">
+                                            <i th:classappend="${c.ativo} ? 'fas fa-toggle-off' : 'fas fa-toggle-on'"
+                                               class="fas"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

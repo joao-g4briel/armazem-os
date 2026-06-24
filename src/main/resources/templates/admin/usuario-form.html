@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::div#pg})}">
+<body>
+<div id="pg">
+    <div class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1 class="m-0" style="font-weight:700;color:#1a1f2e"
+                        th:text="${usuario.id != null} ? 'Editar Usuário' : 'Novo Usuário'">Usuário</h1>
+                </div>
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-right">
+                        <li class="breadcrumb-item"><a th:href="@{/dashboard}">Início</a></li>
+                        <li class="breadcrumb-item"><a th:href="@{/admin/usuarios}">Usuários</a></li>
+                        <li class="breadcrumb-item active"
+                            th:text="${usuario.id != null} ? 'Editar' : 'Novo'">Novo</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="container-fluid">
+            <div class="row justify-content-center">
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-user-cog mr-2"></i>Dados do Usuário
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <form th:action="@{/admin/usuarios/salvar}" th:object="${usuario}" method="post">
+                                <input type="hidden" th:field="*{id}">
+
+                                <div class="form-group">
+                                    <label>Nome Completo <span class="text-danger">*</span></label>
+                                    <input type="text" th:field="*{nome}" class="form-control"
+                                           placeholder="Nome do usuário" maxlength="150"
+                                           th:classappend="${#fields.hasErrors('nome')} ? 'is-invalid'">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('nome')}"
+                                         th:errors="*{nome}"></div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>E-mail <span class="text-danger">*</span></label>
+                                    <input type="email" th:field="*{email}" class="form-control"
+                                           placeholder="usuario@empresa.com" maxlength="150"
+                                           th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}"
+                                         th:errors="*{email}"></div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>
+                                        <span th:if="${usuario.id == null}">Senha <span class="text-danger">*</span></span>
+                                        <span th:if="${usuario.id != null}">Nova Senha <small class="text-muted">(deixe em branco para manter)</small></span>
+                                    </label>
+                                    <input type="password" th:field="*{senha}" class="form-control"
+                                           placeholder="Mínimo 6 caracteres"
+                                           th:classappend="${#fields.hasErrors('senha')} ? 'is-invalid'">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('senha')}"
+                                         th:errors="*{senha}"></div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Perfil de Acesso <span class="text-danger">*</span></label>
+                                    <select th:field="*{perfil}" class="form-control"
+                                            th:classappend="${#fields.hasErrors('perfil')} ? 'is-invalid'">
+                                        <option value="">Selecione o perfil...</option>
+                                        <option th:each="p : ${perfis}"
+                                                th:value="${p.name()}"
+                                                th:text="${p.label}"></option>
+                                    </select>
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('perfil')}"
+                                         th:errors="*{perfil}"></div>
+                                </div>
+
+                                <div th:if="${usuario.id != null}" class="form-group">
+                                    <div class="custom-control custom-switch">
+                                        <input type="checkbox" class="custom-control-input"
+                                               id="ativoSwitch" th:field="*{ativo}">
+                                        <label class="custom-control-label" for="ativoSwitch">Usuário ativo</label>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex justify-content-between mt-3">
+                                    <a th:href="@{/admin/usuarios}" class="btn btn-secondary">
+                                        <i class="fas fa-arrow-left mr-1"></i> Cancelar
+                                    </a>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save mr-1"></i>
+                                        <span th:text="${usuario.id != null} ? 'Salvar Alterações' : 'Criar Usuário'">Salvar</span>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Dica de perfis -->
+                    <div class="card card-outline card-info">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0 text-muted">
+                                <i class="fas fa-info-circle mr-1"></i> Perfis de Acesso
+                            </h5>
+                        </div>
+                        <div class="card-body py-2 small">
+                            <p class="mb-1"><span class="badge badge-success">ADMIN</span> — Acesso completo. Gerencia usuários, configurações e todos os módulos.</p>
+                            <p class="mb-1"><span class="badge badge-primary">OPERADOR</span> — Pode cadastrar produtos, fornecedores e lançar movimentações de estoque.</p>
+                            <p class="mb-0"><span class="badge badge-secondary">VISUALIZADOR</span> — Apenas consulta. Não pode fazer alterações.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

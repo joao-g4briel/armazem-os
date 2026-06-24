@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::div#pg})}">
+<body>
+<div id="pg">
+    <div class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1 class="m-0" style="font-weight:700;color:#1a1f2e">Lançar Movimentação</h1>
+                </div>
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-right">
+                        <li class="breadcrumb-item"><a th:href="@{/dashboard}">Início</a></li>
+                        <li class="breadcrumb-item"><a th:href="@{/estoque}">Estoque</a></li>
+                        <li class="breadcrumb-item active">Movimentar</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="container-fluid">
+            <div class="row justify-content-center">
+                <div class="col-lg-7">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-exchange-alt mr-2 text-primary"></i>
+                                Registrar Entrada ou Saída
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <form th:action="@{/estoque/movimentar}" th:object="${movimentacao}" method="post">
+
+                                <!-- Tipo -->
+                                <div class="form-group">
+                                    <label class="font-weight-bold">Tipo de Movimentação <span class="text-danger">*</span></label>
+                                    <div class="row">
+                                        <div th:each="t : ${tipos}" class="col-6 col-md-3 mb-2">
+                                            <div class="custom-control custom-radio">
+                                                <input type="radio" th:id="'tipo_' + ${t.name()}"
+                                                       th:field="*{tipo}" th:value="${t.name()}"
+                                                       class="custom-control-input">
+                                                <label th:for="'tipo_' + ${t.name()}"
+                                                       class="custom-control-label"
+                                                       th:text="${t.label}"></label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('tipo')}"
+                                         th:errors="*{tipo}"></div>
+                                </div>
+
+                                <hr>
+
+                                <!-- Produto -->
+                                <div class="form-group">
+                                    <label>Produto <span class="text-danger">*</span></label>
+                                    <select th:field="*{produtoId}" class="form-control"
+                                            th:classappend="${#fields.hasErrors('produtoId')} ? 'is-invalid'">
+                                        <option value="">Selecione o produto...</option>
+                                        <option th:each="p : ${produtos}"
+                                                th:value="${p.id}"
+                                                th:text="${p.codigo} + ' — ' + ${p.nome}"></option>
+                                    </select>
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('produtoId')}"
+                                         th:errors="*{produtoId}"></div>
+                                </div>
+
+                                <!-- Quantidade -->
+                                <div class="row">
+                                    <div class="col-md-6 form-group">
+                                        <label>Quantidade <span class="text-danger">*</span></label>
+                                        <input type="number" th:field="*{quantidade}" class="form-control"
+                                               step="0.001" min="0.001" placeholder="0,000"
+                                               th:classappend="${#fields.hasErrors('quantidade')} ? 'is-invalid'">
+                                        <div class="invalid-feedback" th:if="${#fields.hasErrors('quantidade')}"
+                                             th:errors="*{quantidade}"></div>
+                                    </div>
+                                    <div class="col-md-6 form-group">
+                                        <label>Custo Unitário (R$)</label>
+                                        <div class="input-group">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text">R$</span>
+                                            </div>
+                                            <input type="number" th:field="*{custoUnitario}"
+                                                   class="form-control" step="0.01" min="0" placeholder="0,00">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Documento de referência -->
+                                <div class="form-group">
+                                    <label>Documento de Referência</label>
+                                    <input type="text" th:field="*{documentoRef}" class="form-control"
+                                           placeholder="Número da NF, pedido, OS..." maxlength="100">
+                                </div>
+
+                                <!-- Motivo -->
+                                <div class="form-group">
+                                    <label>Motivo / Observação</label>
+                                    <input type="text" th:field="*{motivo}" class="form-control"
+                                           placeholder="Ex: Compra de fornecedor, consumo obra #123..." maxlength="255">
+                                </div>
+
+                                <div class="d-flex justify-content-between mt-3">
+                                    <a th:href="@{/estoque}" class="btn btn-secondary">
+                                        <i class="fas fa-arrow-left mr-1"></i> Cancelar
+                                    </a>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-check mr-1"></i> Registrar Movimentação
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Legenda dos tipos -->
+                    <div class="card card-outline card-secondary">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0 text-muted">
+                                <i class="fas fa-info-circle mr-1"></i> Tipos de Movimentação
+                            </h5>
+                        </div>
+                        <div class="card-body py-2">
+                            <div class="row">
+                                <div class="col-6 col-md-3 text-center py-2">
+                                    <span class="badge badge-success d-block mb-1">ENTRADA</span>
+                                    <small class="text-muted">Compra, recebimento, produção</small>
+                                </div>
+                                <div class="col-6 col-md-3 text-center py-2">
+                                    <span class="badge badge-danger d-block mb-1">SAÍDA</span>
+                                    <small class="text-muted">Venda, consumo, descarte</small>
+                                </div>
+                                <div class="col-6 col-md-3 text-center py-2">
+                                    <span class="badge badge-warning d-block mb-1" style="color:#1a1f2e">AJUSTE</span>
+                                    <small class="text-muted">Define o saldo diretamente</small>
+                                </div>
+                                <div class="col-6 col-md-3 text-center py-2">
+                                    <span class="badge badge-info d-block mb-1">DEVOLUÇÃO</span>
+                                    <small class="text-muted">Retorno de produto</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

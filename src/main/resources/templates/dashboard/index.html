@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::div#pg})}">
+<body>
+<div id="pg">
+
+    <!-- Page Header -->
+    <div class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1 class="m-0" style="font-weight:700;color:#1a1f2e">Dashboard</h1>
+                </div>
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-right">
+                        <li class="breadcrumb-item active">Início</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="container-fluid">
+
+            <!-- KPIs -->
+            <div class="row">
+                <div class="col-lg-3 col-6">
+                    <div class="small-box bg-gradient-success">
+                        <div class="inner">
+                            <h3 th:text="${totalProdutos}">0</h3>
+                            <p>Produtos Ativos</p>
+                        </div>
+                        <div class="icon"><i class="fas fa-boxes"></i></div>
+                        <a th:href="@{/produtos}" class="small-box-footer">
+                            Ver produtos <i class="fas fa-arrow-circle-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-6">
+                    <div th:classappend="${abaixoMinimo > 0} ? 'bg-gradient-warning' : 'bg-gradient-info'"
+                         class="small-box">
+                        <div class="inner">
+                            <h3 th:text="${abaixoMinimo}">0</h3>
+                            <p>Abaixo do Mínimo</p>
+                        </div>
+                        <div class="icon"><i class="fas fa-exclamation-triangle"></i></div>
+                        <a th:href="@{/estoque}" class="small-box-footer">
+                            Ver estoque <i class="fas fa-arrow-circle-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-6">
+                    <div th:classappend="${estoqueZerado > 0} ? 'bg-gradient-danger' : 'bg-gradient-secondary'"
+                         class="small-box">
+                        <div class="inner">
+                            <h3 th:text="${estoqueZerado}">0</h3>
+                            <p>Estoque Zerado</p>
+                        </div>
+                        <div class="icon"><i class="fas fa-times-circle"></i></div>
+                        <a th:href="@{/estoque}" class="small-box-footer">
+                            Ver produtos <i class="fas fa-arrow-circle-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-6">
+                    <div class="small-box bg-gradient-primary">
+                        <div class="inner">
+                            <h3 th:text="${movHoje}">0</h3>
+                            <p>Movimentações Hoje</p>
+                        </div>
+                        <div class="icon"><i class="fas fa-exchange-alt"></i></div>
+                        <a th:href="@{/estoque/movimentacoes}" class="small-box-footer">
+                            Ver movimentações <i class="fas fa-arrow-circle-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Alertas de estoque baixo -->
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header" style="background:#fff4e4;border-bottom:2px solid #f59e0b">
+                            <h3 class="card-title" style="color:#b45309">
+                                <i class="fas fa-exclamation-triangle mr-2" style="color:#f59e0b"></i>
+                                Alertas — Estoque Crítico
+                            </h3>
+                            <div class="card-tools">
+                                <a th:href="@{/estoque/movimentar}" class="btn btn-sm btn-warning">
+                                    <i class="fas fa-plus mr-1"></i> Lançar Entrada
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card-body p-0">
+                            <div th:if="${#lists.isEmpty(alertas)}" class="p-4 text-center text-muted">
+                                <i class="fas fa-check-circle fa-2x text-success mb-2 d-block"></i>
+                                Nenhum produto abaixo do estoque mínimo!
+                            </div>
+                            <table th:if="${!#lists.isEmpty(alertas)}" class="table table-sm table-hover mb-0">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th>Produto</th>
+                                        <th>Atual</th>
+                                        <th>Mínimo</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="e : ${alertas}" class="alerta-minimo">
+                                        <td>
+                                            <strong th:text="${e.produto.nome}">-</strong>
+                                            <br><small class="text-muted" th:text="${e.produto.codigo}">-</small>
+                                        </td>
+                                        <td>
+                                            <span class="badge badge-danger"
+                                                  th:text="${#numbers.formatDecimal(e.quantidade,1,'COMMA',3,'POINT')}
+                                                            + ' ' + ${e.produto.unidade.codigo}">
+                                            </span>
+                                        </td>
+                                        <td class="text-muted"
+                                            th:text="${#numbers.formatDecimal(e.produto.estoqueMinimo,1,'COMMA',3,'POINT')}
+                                                      + ' ' + ${e.produto.unidade.codigo}">
+                                        </td>
+                                        <td>
+                                            <a th:href="@{/estoque/movimentar(produtoId=${e.produto.id})}"
+                                               class="btn btn-xs btn-success">
+                                                <i class="fas fa-plus"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Últimas movimentações -->
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-history mr-2 text-primary"></i>
+                                Últimas Movimentações
+                            </h3>
+                            <div class="card-tools">
+                                <a th:href="@{/estoque/movimentacoes}" class="btn btn-sm btn-outline-primary">
+                                    Ver todas
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card-body p-0">
+                            <div th:if="${#lists.isEmpty(ultimasMov)}" class="p-4 text-center text-muted">
+                                Nenhuma movimentação registrada.
+                            </div>
+                            <table th:if="${!#lists.isEmpty(ultimasMov)}" class="table table-sm mb-0">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th>Produto</th>
+                                        <th>Tipo</th>
+                                        <th>Qtd</th>
+                                        <th>Data</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="m : ${ultimasMov}">
+                                        <td th:text="${m.produto.nome}">-</td>
+                                        <td>
+                                            <span th:classappend="'badge-' + ${m.tipo.badgeClass}"
+                                                  class="badge"
+                                                  th:text="${m.tipo.label}">-</span>
+                                        </td>
+                                        <td th:text="${#numbers.formatDecimal(m.quantidade,1,'COMMA',3,'POINT')}
+                                                      + ' ' + ${m.produto.unidade.codigo}">-</td>
+                                        <td th:text="${#temporals.format(m.criadoEm,'dd/MM HH:mm')}">-</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+</body>
+</html>

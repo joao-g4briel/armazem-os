@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::div#pg})}">
+<body>
+<div id="pg">
+    <div class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1 class="m-0" style="font-weight:700;color:#1a1f2e">Histórico de Movimentações</h1>
+                </div>
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-right">
+                        <li class="breadcrumb-item"><a th:href="@{/dashboard}">Início</a></li>
+                        <li class="breadcrumb-item"><a th:href="@{/estoque}">Estoque</a></li>
+                        <li class="breadcrumb-item active">Movimentações</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="container-fluid">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="card-title mb-0">Movimentações de Estoque</h3>
+                    <a th:href="@{/estoque/movimentar}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus mr-1"></i> Nova Movimentação
+                    </a>
+                </div>
+
+                <!-- Filtros -->
+                <div class="card-body border-bottom pb-3">
+                    <form th:action="@{/estoque/movimentacoes}" method="get" class="form-inline flex-wrap">
+                        <div class="input-group mr-2 mb-2">
+                            <select name="produtoId" class="form-control">
+                                <option value="">Todos os produtos</option>
+                                <option th:each="p : ${produtos}"
+                                        th:value="${p.id}"
+                                        th:text="${p.nome}"
+                                        th:selected="${p.id == filtroProduto}"></option>
+                            </select>
+                        </div>
+                        <div class="input-group mr-2 mb-2">
+                            <select name="tipo" class="form-control">
+                                <option value="">Todos os tipos</option>
+                                <option th:each="t : ${tipos}"
+                                        th:value="${t.name()}"
+                                        th:text="${t.label}"
+                                        th:selected="${t == filtroTipo}"></option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-secondary mb-2">Filtrar</button>
+                        <a th:href="@{/estoque/movimentacoes}" class="btn btn-outline-secondary mb-2 ml-2">Limpar</a>
+                    </form>
+                </div>
+
+                <div class="card-body p-0">
+                    <div th:if="${movimentacoes.empty}" class="p-5 text-center text-muted">
+                        <i class="fas fa-exchange-alt fa-3x mb-3 d-block"></i>
+                        Nenhuma movimentação encontrada.
+                    </div>
+
+                    <table th:if="${!movimentacoes.empty}" class="table table-hover table-sm mb-0">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>Data/Hora</th>
+                                <th>Produto</th>
+                                <th>Tipo</th>
+                                <th>Quantidade</th>
+                                <th>Saldo Anterior</th>
+                                <th>Saldo Posterior</th>
+                                <th>Documento</th>
+                                <th>Motivo</th>
+                                <th>Usuário</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="m : ${movimentacoes}">
+                                <td th:text="${#temporals.format(m.criadoEm, 'dd/MM/yyyy HH:mm')}">-</td>
+                                <td>
+                                    <strong th:text="${m.produto.nome}">-</strong>
+                                    <br><small class="text-muted" th:text="${m.produto.codigo}">-</small>
+                                </td>
+                                <td>
+                                    <span th:classappend="'badge-' + ${m.tipo.badgeClass}"
+                                          class="badge"
+                                          th:text="${m.tipo.label}">-</span>
+                                </td>
+                                <td>
+                                    <strong th:text="${#numbers.formatDecimal(m.quantidade,1,'COMMA',3,'POINT')}
+                                                     + ' ' + ${m.produto.unidade.codigo}">-</strong>
+                                </td>
+                                <td class="text-muted"
+                                    th:text="${#numbers.formatDecimal(m.saldoAnterior,1,'COMMA',3,'POINT')}">-</td>
+                                <td>
+                                    <strong th:text="${#numbers.formatDecimal(m.saldoPosterior,1,'COMMA',3,'POINT')}">-</strong>
+                                </td>
+                                <td th:text="${m.documentoRef ?: '—'}">-</td>
+                                <td th:text="${m.motivo ?: '—'}" class="text-truncate" style="max-width:150px">-</td>
+                                <td th:text="${m.usuario?.nome ?: 'Sistema'}">-</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div th:if="${movimentacoes.totalPages > 1}" class="card-footer">
+                    <nav>
+                        <ul class="pagination pagination-sm justify-content-center mb-0">
+                            <li th:classappend="${movimentacoes.first} ? 'disabled'" class="page-item">
+                                <a class="page-link"
+                                   th:href="@{/estoque/movimentacoes(page=${movimentacoes.number-1},produtoId=${filtroProduto},tipo=${filtroTipo})}">&laquo;</a>
+                            </li>
+                            <li th:each="i : ${#numbers.sequence(0, movimentacoes.totalPages-1)}"
+                                th:classappend="${i == movimentacoes.number} ? 'active'" class="page-item">
+                                <a class="page-link"
+                                   th:href="@{/estoque/movimentacoes(page=${i},produtoId=${filtroProduto},tipo=${filtroTipo})}"
+                                   th:text="${i+1}">1</a>
+                            </li>
+                            <li th:classappend="${movimentacoes.last} ? 'disabled'" class="page-item">
+                                <a class="page-link"
+                                   th:href="@{/estoque/movimentacoes(page=${movimentacoes.number+1},produtoId=${filtroProduto},tipo=${filtroTipo})}">&raquo;</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

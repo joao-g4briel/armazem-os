@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::div#pg})}">
+<body>
+<div id="pg">
+    <div class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1 class="m-0" style="font-weight:700;color:#1a1f2e">Usuários do Sistema</h1>
+                </div>
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-right">
+                        <li class="breadcrumb-item"><a th:href="@{/dashboard}">Início</a></li>
+                        <li class="breadcrumb-item active">Usuários</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="container-fluid">
+
+            <div th:if="${sucesso}" class="alert alert-success alert-dismissible fade show">
+                <i class="fas fa-check-circle mr-2"></i><span th:text="${sucesso}"></span>
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
+            </div>
+            <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show">
+                <i class="fas fa-times-circle mr-2"></i><span th:text="${erro}"></span>
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
+            </div>
+
+            <!-- Legenda de perfis -->
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <div class="info-box">
+                        <span class="info-box-icon bg-success elevation-1"><i class="fas fa-user-shield"></i></span>
+                        <div class="info-box-content">
+                            <span class="info-box-text">ADMIN</span>
+                            <span class="info-box-number text-sm">Acesso total, gerencia usuários</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="info-box">
+                        <span class="info-box-icon bg-primary elevation-1"><i class="fas fa-user-cog"></i></span>
+                        <div class="info-box-content">
+                            <span class="info-box-text">OPERADOR</span>
+                            <span class="info-box-number text-sm">Produtos, estoque e movimentações</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="info-box">
+                        <span class="info-box-icon bg-secondary elevation-1"><i class="fas fa-user"></i></span>
+                        <div class="info-box-content">
+                            <span class="info-box-text">VISUALIZADOR</span>
+                            <span class="info-box-number text-sm">Somente leitura</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-users-cog mr-2 text-primary"></i>Usuários Cadastrados
+                    </h3>
+                    <a th:href="@{/admin/usuarios/novo}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-user-plus mr-1"></i> Novo Usuário
+                    </a>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>Nome</th>
+                                <th>E-mail</th>
+                                <th>Perfil</th>
+                                <th>Status</th>
+                                <th>Cadastrado em</th>
+                                <th class="text-center">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="u : ${usuarios}">
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div style="width:32px;height:32px;border-radius:50%;background:#1a5c38;display:flex;align-items:center;justify-content:center;margin-right:10px;flex-shrink:0">
+                                            <span style="color:#fff;font-weight:700;font-size:.8rem"
+                                                  th:text="${#strings.substring(u.nome,0,1).toUpperCase()}">A</span>
+                                        </div>
+                                        <strong th:text="${u.nome}">-</strong>
+                                    </div>
+                                </td>
+                                <td th:text="${u.email}">-</td>
+                                <td>
+                                    <span th:if="${u.perfil.name() == 'ADMIN'}"
+                                          class="badge badge-success" th:text="${u.perfil.label}">-</span>
+                                    <span th:if="${u.perfil.name() == 'OPERADOR'}"
+                                          class="badge badge-primary" th:text="${u.perfil.label}">-</span>
+                                    <span th:if="${u.perfil.name() == 'VISUALIZADOR'}"
+                                          class="badge badge-secondary" th:text="${u.perfil.label}">-</span>
+                                </td>
+                                <td>
+                                    <span th:if="${u.ativo}" class="badge badge-success">Ativo</span>
+                                    <span th:unless="${u.ativo}" class="badge badge-danger">Inativo</span>
+                                </td>
+                                <td th:text="${#temporals.format(u.criadoEm,'dd/MM/yyyy')}">-</td>
+                                <td class="text-center">
+                                    <a th:href="@{/admin/usuarios/{id}/editar(id=${u.id})}"
+                                       class="btn btn-xs btn-info" title="Editar">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <form th:action="@{/admin/usuarios/{id}/toggle(id=${u.id})}"
+                                          method="post" class="d-inline">
+                                        <button class="btn btn-xs"
+                                                th:classappend="${u.ativo} ? 'btn-warning' : 'btn-success'"
+                                                th:title="${u.ativo} ? 'Desativar' : 'Ativar'"
+                                                th:onclick="${u.ativo} ? 'return confirm(\'Desativar este usuário?\')' : ''">
+                                            <i class="fas"
+                                               th:classappend="${u.ativo} ? 'fa-user-slash' : 'fa-user-check'"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

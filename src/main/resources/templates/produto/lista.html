@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::div#pg})}">
+<body>
+<div id="pg">
+    <div class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1 class="m-0" style="font-weight:700;color:#1a1f2e">Produtos</h1>
+                </div>
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-right">
+                        <li class="breadcrumb-item"><a th:href="@{/dashboard}">Início</a></li>
+                        <li class="breadcrumb-item active">Produtos</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="container-fluid">
+
+            <!-- Flash messages -->
+            <div th:if="${sucesso}" class="alert alert-success alert-dismissible fade show">
+                <i class="fas fa-check-circle mr-2"></i>
+                <span th:text="${sucesso}"></span>
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
+            </div>
+            <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show">
+                <i class="fas fa-times-circle mr-2"></i>
+                <span th:text="${erro}"></span>
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
+            </div>
+
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="card-title mb-0">Lista de Produtos</h3>
+                    <a th:href="@{/produtos/novo}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus mr-1"></i> Novo Produto
+                    </a>
+                </div>
+
+                <!-- Filtros -->
+                <div class="card-body border-bottom pb-3">
+                    <form th:action="@{/produtos}" method="get" class="form-inline flex-wrap gap-2">
+                        <div class="input-group mr-2 mb-2">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text"><i class="fas fa-search"></i></span>
+                            </div>
+                            <input type="text" name="busca" class="form-control"
+                                   placeholder="Nome ou código..." th:value="${busca}">
+                        </div>
+                        <div class="input-group mr-2 mb-2">
+                            <select name="categoriaId" class="form-control">
+                                <option value="">Todas as categorias</option>
+                                <option th:each="c : ${categorias}"
+                                        th:value="${c.id}"
+                                        th:text="${c.nome}"
+                                        th:selected="${c.id == categoriaId}"></option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-secondary mb-2">Filtrar</button>
+                        <a th:href="@{/produtos}" class="btn btn-outline-secondary mb-2 ml-1">Limpar</a>
+                    </form>
+                </div>
+
+                <div class="card-body p-0">
+                    <div th:if="${produtos.empty}" class="p-5 text-center text-muted">
+                        <i class="fas fa-boxes fa-3x mb-3 d-block"></i>
+                        Nenhum produto encontrado.
+                        <a th:href="@{/produtos/novo}">Cadastre o primeiro!</a>
+                    </div>
+
+                    <table th:if="${!produtos.empty}" class="table table-hover table-striped mb-0">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>Código</th>
+                                <th>Nome</th>
+                                <th>Categoria</th>
+                                <th>Unidade</th>
+                                <th>Preço Venda</th>
+                                <th>Est. Mínimo</th>
+                                <th>Status</th>
+                                <th class="text-center">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="p : ${produtos}">
+                                <td><code th:text="${p.codigo}">-</code></td>
+                                <td>
+                                    <strong th:text="${p.nome}">-</strong>
+                                    <br th:if="${p.localizacao != null}">
+                                    <small th:if="${p.localizacao != null}" class="text-muted">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                        <span th:text="${p.localizacao}"></span>
+                                    </small>
+                                </td>
+                                <td th:text="${p.categoria?.nome ?: '—'}">-</td>
+                                <td th:text="${p.unidade.codigo}">-</td>
+                                <td th:text="'R$ ' + ${#numbers.formatDecimal(p.precoVenda,1,'COMMA',2,'POINT')}">-</td>
+                                <td th:text="${#numbers.formatDecimal(p.estoqueMinimo,1,'COMMA',3,'POINT')} + ' ' + ${p.unidade.codigo}">-</td>
+                                <td>
+                                    <span th:if="${p.ativo}" class="badge badge-success">Ativo</span>
+                                    <span th:unless="${p.ativo}" class="badge badge-secondary">Inativo</span>
+                                </td>
+                                <td class="text-center">
+                                    <a th:href="@{/estoque/movimentar(produtoId=${p.id})}"
+                                       class="btn btn-xs btn-success" title="Movimentar">
+                                        <i class="fas fa-exchange-alt"></i>
+                                    </a>
+                                    <a th:href="@{/produtos/{id}/editar(id=${p.id})}"
+                                       class="btn btn-xs btn-info" title="Editar">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <form th:action="@{/produtos/{id}/inativar(id=${p.id})}"
+                                          method="post" class="d-inline"
+                                          onsubmit="return confirm('Inativar este produto?')">
+                                        <button class="btn btn-xs btn-danger" title="Inativar">
+                                            <i class="fas fa-ban"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Paginação -->
+                <div th:if="${produtos.totalPages > 1}" class="card-footer">
+                    <nav>
+                        <ul class="pagination pagination-sm justify-content-center mb-0">
+                            <li th:classappend="${produtos.first} ? 'disabled'" class="page-item">
+                                <a class="page-link"
+                                   th:href="@{/produtos(page=${produtos.number - 1}, busca=${busca}, categoriaId=${categoriaId})}">
+                                    &laquo;
+                                </a>
+                            </li>
+                            <li th:each="i : ${#numbers.sequence(0, produtos.totalPages - 1)}"
+                                th:classappend="${i == produtos.number} ? 'active'"
+                                class="page-item">
+                                <a class="page-link"
+                                   th:href="@{/produtos(page=${i}, busca=${busca}, categoriaId=${categoriaId})}"
+                                   th:text="${i + 1}">1</a>
+                            </li>
+                            <li th:classappend="${produtos.last} ? 'disabled'" class="page-item">
+                                <a class="page-link"
+                                   th:href="@{/produtos(page=${produtos.number + 1}, busca=${busca}, categoriaId=${categoriaId})}">
+                                    &raquo;
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

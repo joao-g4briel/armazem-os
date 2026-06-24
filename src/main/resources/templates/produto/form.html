@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::div#pg})}">
+<body>
+<div id="pg">
+    <div class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1 class="m-0" style="font-weight:700;color:#1a1f2e"
+                        th:text="${produto.id != null} ? 'Editar Produto' : 'Novo Produto'">Produto</h1>
+                </div>
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-right">
+                        <li class="breadcrumb-item"><a th:href="@{/dashboard}">Início</a></li>
+                        <li class="breadcrumb-item"><a th:href="@{/produtos}">Produtos</a></li>
+                        <li class="breadcrumb-item active"
+                            th:text="${produto.id != null} ? 'Editar' : 'Novo'">Novo</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="container-fluid">
+            <form th:action="@{/produtos/salvar}" th:object="${produto}" method="post">
+                <input type="hidden" th:field="*{id}">
+
+                <div class="row">
+                    <!-- Coluna principal -->
+                    <div class="col-lg-8">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title"><i class="fas fa-info-circle mr-2"></i>Informações Básicas</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-4 form-group">
+                                        <label>Código <span class="text-danger">*</span></label>
+                                        <input type="text" th:field="*{codigo}" class="form-control text-uppercase"
+                                               placeholder="Ex: CIM-CP50" maxlength="50"
+                                               th:classappend="${#fields.hasErrors('codigo')} ? 'is-invalid'">
+                                        <div class="invalid-feedback" th:if="${#fields.hasErrors('codigo')}"
+                                             th:errors="*{codigo}"></div>
+                                    </div>
+                                    <div class="col-md-8 form-group">
+                                        <label>Nome do Produto <span class="text-danger">*</span></label>
+                                        <input type="text" th:field="*{nome}" class="form-control"
+                                               placeholder="Ex: Cimento Portland CP-II 50kg" maxlength="200"
+                                               th:classappend="${#fields.hasErrors('nome')} ? 'is-invalid'">
+                                        <div class="invalid-feedback" th:if="${#fields.hasErrors('nome')}"
+                                             th:errors="*{nome}"></div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Descrição</label>
+                                    <textarea th:field="*{descricao}" class="form-control" rows="3"
+                                              placeholder="Descrição detalhada do produto..."></textarea>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-4 form-group">
+                                        <label>Unidade de Medida <span class="text-danger">*</span></label>
+                                        <select th:field="*{unidade}" class="form-control"
+                                                th:classappend="${#fields.hasErrors('unidade')} ? 'is-invalid'">
+                                            <option value="">Selecione...</option>
+                                            <option th:each="u : ${unidades}"
+                                                    th:value="${u.name()}"
+                                                    th:text="${u.label}"></option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4 form-group">
+                                        <label>Categoria</label>
+                                        <select th:field="*{categoriaId}" class="form-control">
+                                            <option value="">Sem categoria</option>
+                                            <option th:each="c : ${categorias}"
+                                                    th:value="${c.id}"
+                                                    th:text="${c.nome}"></option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4 form-group">
+                                        <label>Localização no Armazém</label>
+                                        <input type="text" th:field="*{localizacao}" class="form-control"
+                                               placeholder="Ex: Galpão B, Prat. 3" maxlength="50">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Coluna lateral -->
+                    <div class="col-lg-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title"><i class="fas fa-dollar-sign mr-2"></i>Preços</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label>Preço de Custo (R$)</label>
+                                    <div class="input-group">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text">R$</span>
+                                        </div>
+                                        <input type="number" th:field="*{precoCusto}"
+                                               class="form-control" step="0.01" min="0" placeholder="0,00">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Preço de Venda (R$)</label>
+                                    <div class="input-group">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text">R$</span>
+                                        </div>
+                                        <input type="number" th:field="*{precoVenda}"
+                                               class="form-control" step="0.01" min="0" placeholder="0,00">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title"><i class="fas fa-layer-group mr-2"></i>Controle de Estoque</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label>Estoque Mínimo</label>
+                                    <input type="number" th:field="*{estoqueMinimo}"
+                                           class="form-control" step="0.001" min="0" placeholder="0">
+                                    <small class="text-muted">Alerta quando abaixo deste valor</small>
+                                </div>
+                                <div class="form-group">
+                                    <label>Estoque Máximo</label>
+                                    <input type="number" th:field="*{estoqueMaximo}"
+                                           class="form-control" step="0.001" min="0" placeholder="Sem limite">
+                                </div>
+                                <div class="form-group">
+                                    <label>Fornecedor Principal</label>
+                                    <select th:field="*{fornecedorId}" class="form-control">
+                                        <option value="">Não informado</option>
+                                        <option th:each="f : ${fornecedores}"
+                                                th:value="${f.id}"
+                                                th:text="${f.nomeExibicao}"></option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botões -->
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-body d-flex justify-content-between">
+                                <a th:href="@{/produtos}" class="btn btn-secondary">
+                                    <i class="fas fa-arrow-left mr-1"></i> Cancelar
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save mr-1"></i>
+                                    <span th:text="${produto.id != null} ? 'Salvar Alterações' : 'Cadastrar Produto'">Salvar</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>
